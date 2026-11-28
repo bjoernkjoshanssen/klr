@@ -48,3 +48,4 @@ public import Klr.PoolConstruction
 public import Klr.Separation
 public import Klr.BaseInvariance
 public import Klr.EffectiveSeparation
+public import Klr.LownessHyperimmune

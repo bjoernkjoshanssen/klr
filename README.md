@@ -103,6 +103,35 @@ effective, or that membership in the high sets is decidable in the fourth jump.
 The [effective degree-bounds note](docs/effective-degree-bounds.md) explains the
 algorithms, jump count, finite search, and final selection theorem.
 
+## Lowness implies hyperimmune-freeness
+
+[`LownessHyperimmune.lean`](Klr/LownessHyperimmune.lean) proves the unconditional
+implication
+
+```lean
+Klr.LowForKLR A → Klr.Computability.HyperimmuneFree A
+```
+
+The stronger witness theorem says that every non-hyperimmune-free oracle `A`
+has an ordinary KL-random sequence which is not computably random relative
+to `A`. Relative strategies use the direct oracle relativization of the same
+total computable-real convention, and hyperimmune-freeness uses Mathlib's
+actual `ComputableIn` relation.
+
+The proof retains the finite horizon returned by the pool search, obtaining
+one ordinary computable running-time bound for every candidate at each fixed
+stage. A function escaping computable bounds selects an admissible rank where
+the good short description halts within the oracle's time allowance. A total
+rational martingale computable from that allowance then succeeds on every
+solution of the selected blocks, while the existing stage estimates give
+ordinary KL randomness almost everywhere under their law.
+
+The [lowness note](docs/lowness-hyperimmune.md) explains the termination issue,
+the stronger description budget, and the finite rational reserve construction.
+The further classical implications from lowness to an arithmetical bound,
+and from that bound plus hyperimmune-freeness to computability, are outside
+this formalization.
+
 ## Oracle computation and jump foundations
 
 [`Klr.Computability`](Klr/Computability.lean) provides the foundations used by

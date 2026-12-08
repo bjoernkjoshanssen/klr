@@ -14,10 +14,12 @@ For the computable empty oracle this would exclude every sequence in
 `KLR \ MLR` from the degrees below `0'`. It would complement the existing
 fifth-jump upper bound on a separating sequence.
 
-**Status: the relative randomness foundations, source-routing lemmas, and
-final degree obstructions are proved. The collapse theorem itself is not
-yet proved.** In particular, highness, relative DNC/completeness, and the
-filler simulation are not axioms of this development.
+**Status: the relative randomness foundations, universal test with finite
+stages, finite-prefix invariance, concrete nonrandom source, canonical
+infinite filler extraction, and final degree obstructions are proved.
+The collapse theorem itself is not yet proved.** Filler randomness,
+highness, and relative DNC/completeness remain proof obligations; none is
+an axiom of this development.
 
 ## Assessment of the manuscript
 
@@ -91,7 +93,82 @@ one relative ML test covering the success set of each strategy. Fresh
 transcripts have their usual fair-coin measure, and the maximal inequality
 supplies the test bounds.
 
-### Source routing
+### Finite-prefix and tail invariance
+
+[`RelativizedPrefixInvariance.lean`](../Klr/RelativizedPrefixInvariance.lean)
+proves that relative ML randomness is invariant under prepending or dropping
+any finite word. Dropping a bit preserves fair-coin measure. Taking the
+preimage under prepending a fixed bit increases measure by at most a factor
+of two; shifting a test by one level absorbs that factor. Both operations
+preserve uniform relative effectiveness.
+
+The resulting API includes
+
+```lean
+Klr.martinLofRandomRelative_cons_iff
+Klr.martinLofRandomRelative_prepend_iff
+Klr.martinLofRandomRelative_drop_iff
+Klr.martinLofRandomRelative_iff_of_tail_eq
+```
+
+The last theorem allows different finite offsets: if there are `m` and `n`
+with `X (m + k) = Y (n + k)` for every `k`, then `X` and `Y` have the same
+relative ML-randomness status. This is the form used by the router.
+
+### A universal relative test with finite stages
+
+[`FiniteClopen.lean`](../Klr/FiniteClopen.lean) computes the measure of a
+finite union of cylinders as a rational number. At the maximum listed word
+length, it counts the words covered by at least one listed cylinder and
+divides by the corresponding power of two. The proof identifies this
+rational value with the actual fair-coin measure. Overlaps and repetitions
+are handled by the union, so the result is not restricted to prefix-free
+lists.
+
+[`TrimmedOpenStages.lean`](../Klr/TrimmedOpenStages.lean) uses this exact
+rational measure to trim an arbitrary cylinder enumeration to a budget
+`2^-n`. A proposed cylinder is admitted exactly when its union with the
+previous finite stage still satisfies the budget. The stages increase,
+their infinite union satisfies the bound, and a level that already meets
+the bound is preserved in full.
+
+[`RelativeOpenStages.lean`](../Klr/RelativeOpenStages.lean) dovetails words
+and bounded oracle simulations to enumerate the cylinders of every
+program-coded relative open family. It also proves the converse bridge:
+uniformly oracle-computable finite cylinder lists give a uniformly
+relatively effectively open family.
+
+[`UniversalMartinLof.lean`](../Klr/UniversalMartinLof.lean) combines these
+ingredients. Write `V[e,n]` for program `e`'s level `n` after clipping it to
+budget `2^-n`. The universal levels are
+
+$$
+U_n^A=\bigcup_e V[e,n+e+1],\qquad
+\sum_e 2^{-(n+e+1)}=2^{-n}.
+$$
+
+Stage `s` combines the first `s` clipped stages of the first `s` programs.
+The implementation proves both the measure bound and universality against
+the existing definition of relative ML randomness. The resulting object is
+
+```lean
+Klr.universalMartinLofTestRelative (A : Oracle) :
+  Klr.UniversalMartinLofTestRelative A
+```
+
+The [staged-test interface](../Klr/StagedMartinLof.lean) records the test,
+its uniformly oracle-computable finite lists, monotonicity in the stage
+parameter, equality of each level with its stage union, and the equivalence
+between nonrandomness and failure of this test. The finite stage function
+is the explicit clipping and mixing algorithm. Classical choice selects
+only a program code representing the already proved effective family.
+
+**Nesting between different test levels is unnecessary.** The router uses
+persistence of a witness within its fixed level, which follows from stage
+monotonicity. A counter that advances by only one cannot cross a level
+missed by the source, whether or not successive levels are nested.
+
+### Source routing and nonrandomness
 
 [`AdaptiveSource.lean`](../Klr/AdaptiveSource.lean) first gives a general
 answer-sequence API for total relative scans. The answer sequence is
@@ -105,16 +182,78 @@ coordinate after `n` answers lies between `n` and `2*n`, and extending the
 source transcript always strictly advances the coordinate. These bounds
 prove totality and freshness on every possible transcript.
 
-The principal results are:
+The generic source results are:
 
 ```lean
 Klr.AdaptiveSource.source_reduces
 Klr.AdaptiveSource.source_computablyRandom
 ```
 
-The universal-test routing rule, source nonrandomness, infinitude of fillers,
-and filler computable randomness remain to be supplied. The generic source
-theorems do not assume any of those properties.
+[`AdaptiveRouter.lean`](../Klr/AdaptiveRouter.lean) implements the test-level
+counter. After reading a source prefix of length `n + 1`, it checks that
+prefix against finite stage `n + 1` of its current level. A successful check
+advances the counter by one and reserves the next physical coordinate as a
+filler. If `j(n)` is the counter before source bit `n`, the exact coordinate
+identity is
+
+$$
+S(n)=R(n+j(n)).
+$$
+
+[`AdaptiveTestRouter.lean`](../Klr/AdaptiveTestRouter.lean) connects this
+counter to any staged universal test. If the source were ML-random, it
+would miss one level. Soundness of every finite check bounds the counter
+by that level. A bounded monotone natural counter eventually stabilizes;
+the coordinate identity then gives equality of source and input tails.
+Finite-prefix invariance contradicts the input's nonrandomness. Thus the
+source is non-ML-random.
+
+Universality now places the source in every level. Every membership witness
+persists at later stages, and the growing source prefix eventually contains
+that witness. Consequently the counter is unbounded, and infinitely many
+physical filler coordinates are designated. The proof also establishes
+that none is ever read by the source scan, including at later times.
+
+### Canonical filler extraction and degree bounds
+
+[`FillerExtraction.lean`](../Klr/FillerExtraction.lean) defines the `k`th
+filler using the unique source time `n` at which the counter advances from
+`k` to `k + 1`. Its physical position is
+
+$$
+p_k=n+k+1,\qquad Z(k)=R(p_k).
+$$
+
+The positions are strictly increasing and enumerate exactly the designated
+filler set. Their computation uses only `A` and `S`: search through source
+prefixes until level `k` advances. The proved unboundedness guarantees that
+this search terminates. This is a proof using actual relative computability,
+not an assumed search oracle. The filler values additionally use `R`.
+
+[`AdaptiveSplitting.lean`](../Klr/AdaptiveSplitting.lean) instantiates the
+entire construction with `universalMartinLofTestRelative A`, removing the
+abstract staged-test parameter. For an input
+`R ∈ KLR^A \ MLR^A`, its concrete source `S` and filler `Z` satisfy:
+
+- `S ∈ CR^A \ MLR^A`;
+- the filler positions form a strictly increasing enumeration of an infinite
+  set and are disjoint from all source positions;
+- the position function is computable in `A ⊕ S`;
+- `(A ⊕ S) ⊕ Z ≤ A ⊕ R`;
+- if `R ≤ A'`, then `(A ⊕ S) ⊕ Z ≤ A'`.
+
+The principal concrete statements are
+
+```lean
+Klr.AdaptiveSplitting.source_filler_spec
+Klr.AdaptiveSplitting.fillerPosition_computableIn_source
+Klr.AdaptiveSplitting.source_filler_join_reduces_firstJump
+```
+
+These statements do not assert that `Z` is computably random relative to
+`A ⊕ S`. Proving that assertion is the remaining construction step. The
+source-only computation of filler positions will let the betting simulator
+find future filler coordinates without consulting their values.
 
 ### Joins and the final degree contradiction
 
@@ -152,13 +291,7 @@ highness or completeness results needed to obtain their hypotheses.
 
 ## Remaining proof milestones
 
-1. **A nested universal relative ML test with finite clopen stages.**
-   The current relative test API gives individual tests and code coverage.
-   The router needs a single universal test, effective finite stages, and
-   invariance of relative ML randomness under adding or deleting a finite
-   prefix.
-
-2. **Relative highness from computable randomness without ML randomness.**
+1. **Relative highness from computable randomness without ML randomness.**
    Prove `Y ∈ CR^A \ MLR^A` implies `A'' ≤ (A ⊕ Y)'`. The manuscript gives
    a direct weighted-clopen martingale proof: failure to dominate yields an
    oracle-computable martingale, with an explicit geometric tail bound.
@@ -169,7 +302,7 @@ highness or completeness results needed to obtain their hypotheses.
    [*Randomness, relativization and Turing degrees*, Proposition 4.1 and
    Theorem 4.2](https://www.math.ru.nl/~terwijn/publications/jslrevision.pdf).
 
-3. **An acceptable enumeration of single-valued oracle computations.**
+2. **An acceptable enumeration of single-valued oracle computations.**
    The current `OracleJump.partial_table` is sufficient for halting domains
    and for relative effective opens. Arbitrary finite-prefix simulation
    codes can, however, return different values on different prefix lengths.
@@ -177,7 +310,7 @@ highness or completeness results needed to obtain their hypotheses.
    in DNC. A genuine uniform oracle interpreter, effective parameterization,
    and a relative fixed-point theorem are needed.
 
-4. **Relative DNC and Arslanov.**
+3. **Relative DNC and Arslanov.**
    Prove that an `E`-ML-random sequence computes a DNC function relative to
    `E`, then prove the relative completeness criterion for a set `C` that
    is c.e. in `E` and satisfies `E ≤ C`. The finite corrections in the DNC
@@ -185,13 +318,21 @@ highness or completeness results needed to obtain their hypotheses.
    the random sequence alone. The inequality `E ≤ C` is essential to the
    stabilization-bound argument in Arslanov's theorem.
 
-5. **The full adaptive router and assembly.**
-   Obtain a source `S` in `CR^A \ MLR^A` and a filler `Z` in `CR^(A ⊕ S)`,
-   with both reducible to `A ⊕ R`. The reverse reconstruction equivalence
-   is unnecessary for the target theorem. Set `E = A ⊕ S`. The first
-   highness application gives `A'' ≤ E'`. The second, together with the
-   checked jump obstruction, forces `Z ∈ MLR^E`. DNC and Arslanov with
-   `C = A'` then give the impossible reduction `E' ≤ A'`.
+4. **Computable randomness of the filler.**
+   Prove `Z ∈ CR^(A ⊕ S)` for the concrete filler already constructed.
+   A successful relative filler martingale must yield a total fresh
+   `A`-computable nonmonotone strategy on the input. The simulation must
+   advance its source cache while preserving filler positions for betting,
+   with legality on every input and progress on the actual one. Source
+   nonrandomness, filler infinitude, and the degree bounds are now proved
+   inputs to this argument.
+
+5. **Assembly.**
+   Set `E = A ⊕ S`. The first highness application gives `A'' ≤ E'`.
+   The second, together with the checked bound `E ⊕ Z ≤ A'` and jump
+   obstruction, forces `Z ∈ MLR^E`. DNC and Arslanov with `C = A'` then
+   give the impossible reduction `E' ≤ A'`. Reverse reconstruction of
+   `R` from the source and filler is unnecessary for this target.
 
 The main remaining costs are the oracle recursion foundations and the total
 filler simulation. The collapse argument needs no additional limiting
@@ -211,7 +352,10 @@ Representative checks after `import Klr` are:
 ```lean
 #print axioms Klr.MartinLofRandomRelative.kolmogorovLovelandRandomRelative
 #print axioms Klr.martinLofRandomRelative_iff_of_computable
-#print axioms Klr.AdaptiveSource.source_computablyRandom
-#print axioms Klr.AdaptiveSource.source_reduces
+#print axioms Klr.martinLofRandomRelative_iff_of_tail_eq
+#print axioms Klr.universalMartinLofTestRelative
+#print axioms Klr.AdaptiveSplitting.source_filler_spec
+#print axioms Klr.AdaptiveSplitting.fillerPosition_computableIn_source
+#print axioms Klr.AdaptiveSplitting.source_filler_join_reduces_firstJump
 #print axioms Klr.Computability.OracleJump.high_join_below_jump_obstruction
 ```

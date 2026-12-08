@@ -138,17 +138,25 @@ The manuscript communicated by Keshav Srinivasan proposes that, for every
 oracle `A`, relative KL and ML randomness agree on sequences reducible to
 `A'`. **This collapse theorem is not yet proved in the repository.**
 
-The initial development supplies genuine relative effective opens and ML
-tests, computable-oracle recovery, and the proved implication
-`MLR^A → KLR^A → CR^A`. It also implements the adaptive source scan, proves
-that its output is computable from `A ⊕ R` and is `A`-computably random when
-`R` is `A`-KL-random, and checks the final degree obstructions using the
-existing jump strictness theorem.
+The development supplies genuine relative effective opens and ML tests,
+computable-oracle recovery, and the proved implication `MLR^A → KLR^A → CR^A`.
+It now constructs a universal relative test with oracle-computable finite
+clopen stages and proves invariance of relative ML randomness under adding
+or deleting finite prefixes.
+
+The concrete adaptive router in
+[`AdaptiveSplitting.lean`](Klr/AdaptiveSplitting.lean) turns an input in
+`KLR^A \ MLR^A` into a source `S` in `CR^A \ MLR^A` and an infinite filler
+sequence `Z`. Filler positions are strictly increasing, are never read by
+the source scan, and are computable from `A ⊕ S`. Both sequences are
+computable from `A ⊕ R`, giving `(A ⊕ S) ⊕ Z ≤ A'` whenever `R ≤ A'`.
+**Computable randomness of `Z` relative to `A ⊕ S` remains unproved.**
 
 The [first-jump note](docs/below-first-jump.md) assesses Section 2 of the
-manuscript and records the remaining universal-test, highness, relative
-DNC/Arslanov, and filler-simulation obligations. The other results in that
-manuscript are outside this development.
+manuscript, describes the completed source construction, and records the
+remaining highness, relative DNC/Arslanov, and filler-simulation obligations.
+The final degree obstructions are already proved using jump strictness.
+The other results in that manuscript are outside this development.
 
 ## Oracle computation and jump foundations
 
@@ -265,6 +273,13 @@ classical global choices and the ordinary programs needed for short descriptions
 | [AffineDescription](Klr/AffineDescription.lean) | An actual binary program/input interpreter, uniformly c.e. affine cylinder enumeration, and a genuine Martin-Löf test with the proved plain-description budget |
 | [AffineProgramLength](Klr/AffineProgramLength.lean) | Explicit compiler length bounds and eventual rank budgets for polynomially bounded input and paired advice |
 | [AffineDescriptionSeparation](Klr/AffineDescriptionSeparation.lean) | Modular separation using the implemented interpreter, instantiated by the stage estimates and actual short programs from the completed construction |
+| [RelativizedPrefixInvariance](Klr/RelativizedPrefixInvariance.lean) | Relative ML randomness is invariant under adding or deleting finite prefixes and under equality of tails |
+| [FiniteClopen](Klr/FiniteClopen.lean) | Exact computable rational measure of finite cylinder unions, including overlaps and repetitions |
+| [TrimmedOpenStages](Klr/TrimmedOpenStages.lean) | Oracle-computable finite stages clipped to a dyadic budget; valid open sets survive clipping unchanged |
+| [UniversalMartinLof](Klr/UniversalMartinLof.lean) | An actual universal relative ML test with finite stages, using [bounded enumeration](Klr/RelativeOpenStages.lean) and the [staged-test interface](Klr/StagedMartinLof.lean) |
+| [AdaptiveTestRouter](Klr/AdaptiveTestRouter.lean) | Source nonrandomness, an unbounded test counter, and infinitely many unread filler positions, using the [online router](Klr/AdaptiveRouter.lean) |
+| [FillerExtraction](Klr/FillerExtraction.lean) | Canonical increasing enumeration of every filler position, computability of positions in the source join, and input reductions for the filler sequence |
+| [AdaptiveSplitting](Klr/AdaptiveSplitting.lean) | Concrete source and filler built from the constructed universal test, source in relative CR minus MLR, and the combined first-jump bound |
 
 These definitions enforce **uniform** effectiveness. It would be incorrect to
 define a Martin-Löf test merely by requiring each level separately to be

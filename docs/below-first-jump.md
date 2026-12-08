@@ -1,7 +1,7 @@
-# Toward the collapse below the first jump
+# KL and ML randomness coincide below the first jump
 
 This development concerns only Section 2 of the manuscript communicated by
-Keshav Srinivasan, dated 7 December 2026. The target is the fully relativized
+Keshav Srinivasan, dated 7 December 2026. It proves the fully relativized
 statement
 
 $$
@@ -10,17 +10,25 @@ R\le_T A' \quad\Longrightarrow\quad
 R\in\mathrm{MLR}^A\bigr).
 $$
 
-For the computable empty oracle this would exclude every sequence in
-`KLR \ MLR` from the degrees below `0'`. It would complement the existing
-fifth-jump upper bound on a separating sequence.
+For the computable empty oracle this excludes every sequence in `KLR \ MLR`
+from the degrees below `0'`. Together with the existing fifth-jump upper
+bound, it gives a separating sequence below `0^(5)` that is not below `0'`.
 
-**Status: the relative randomness foundations, universal test with finite
-stages, finite-prefix invariance, the complete adaptive splitting properties
-needed by the degree argument, relative highness, both highness applications,
-and final degree obstructions are proved. The filler is now proved ML-random
-relative to the source join. The collapse theorem itself is not yet proved.**
-Relative DNC/completeness remains a proof obligation, not an axiom of this
-development.
+**Status: the fully relativized collapse is proved**, including the relative
+randomness foundations, universal test with finite stages, prefix invariance,
+adaptive splitting, relative highness, relative DNC, parameterized oracle
+fixed points, relative c.e. completeness, and the final degree contradiction.
+The statement uses the repository's existing total fresh-scan KL convention
+with uniformly computable real capital. Mathlib is the only external library
+dependency.
+
+The main entry points are
+
+```lean
+Klr.kolmogorovLovelandRandomRelative_iff_martinLofRandomRelative_below_jump
+Klr.kolmogorovLovelandRandom_iff_martinLofRandom_below_firstJump
+Klr.exists_separating_sequence_below_fifth_not_below_firstJump
+```
 
 ## Assessment of the manuscript
 
@@ -502,9 +510,9 @@ contrary to jump strictness. Separately, `E' ≤ A'` is impossible because it
 would imply `A'' ≤ A'`. This shorter chain avoids the manuscript's optional
 passage through a third jump.
 
-These are direct theorems about reductions. The highness theorem now supplies
-the first hypothesis for the concrete source; the completeness theorem
-needed for the last contradiction remains to be proved.
+These are direct theorems about reductions. Highness supplies the first
+hypothesis for the concrete source; relative completeness supplies the
+reduction used in the last contradiction.
 
 ### The filler is ML-random relative to the source join
 
@@ -534,35 +542,178 @@ Klr.AdaptiveSplitting.filler_martinLofRandom
 Klr.AdaptiveSplitting.exists_high_source_martinLof_filler_below_firstJump
 ```
 
-## Remaining proof milestones
+### Single-valued oracle programs and self-reference
 
-1. **An acceptable enumeration of single-valued oracle computations.**
-   The current `OracleJump.partial_table` is sufficient for halting domains
-   and for relative effective opens. Arbitrary finite-prefix simulation
-   codes can, however, return different values on different prefix lengths.
-   They cannot be used unchanged as the single-valued diagonal enumeration
-   in DNC. A genuine uniform oracle interpreter, effective parameterization,
-   and a relative fixed-point theorem are needed.
+The old `OracleJump.partial_table` supplies halting domains. Arbitrary raw
+finite-prefix simulation programs may nevertheless return different values
+on different prefix lengths. The DNC argument needs a single-valued partial
+function at each numerical index.
 
-2. **Relative DNC and Arslanov.**
-   Prove that an `E`-ML-random sequence computes a DNC function relative to
-   `E`, then prove the relative completeness criterion for a set `C` that
-   is c.e. in `E` and satisfies `E ≤ C`. The finite corrections in the DNC
-   proof are nonuniform constants, so the function may be computed from
-   the random sequence alone. The inequality `E ≤ C` is essential to the
-   stabilization-bound argument in Arslanov's theorem.
+[`Computability/OracleEnumeration.lean`](../Klr/Computability/OracleEnumeration.lean)
+defines `OracleEnumeration.eval A e n : Part Nat` by actual relative search
+for the first successful bounded trial. This gives a single selected output.
+The interpreter is uniformly recursive in `A` in both program and input.
+Every actual `A`-recursive partial function has a code: the existing
+`OracleCode` interpreter supplies a sound finite-table ordinary program,
+all of whose successful trials return the intended value. Canonical selection
+therefore preserves that value, and completeness gives every defined output.
 
-3. **Final assembly.**
-   Use the now proved `A'' ≤ E'`, `Z ∈ MLR^E`, and `E ⊕ Z ≤ A'`.
-   DNC and Arslanov with `C = A'` should give the impossible reduction
-   `E' ≤ A'`. Reverse reconstruction of `R` from the source and filler
-   is unnecessary for this target.
+Parameterization requires care. Directly precomposing an arbitrary raw trial
+program could alter its running times and hence which conflicting output is
+selected first. Instead,
+[`OracleEnumerationParameter.lean`](../Klr/Computability/OracleEnumerationParameter.lean)
+compiles a sound finite-table implementation of the entire universal evaluator
+and parameterizes that implementation. For each fixed oracle `A`, it proves
+the existence of an ordinary computable function `s` with
 
-The remaining work is the oracle recursion/completeness development and its
-application. Adaptive splitting, relative highness, and the ML-randomness of
-the filler are complete for the target's needs. The collapse argument needs
-no additional limiting measure or Borel partition construction. Mathlib
-remains the only external library dependency.
+$$
+\operatorname{eval}^A(s(e,a),n)
+ =\operatorname{eval}^A(e,\langle a,n\rangle).
+$$
+
+The finite program defining `s` may depend nonuniformly on the fixed oracle.
+No uniform choice of this parameterizer across all oracles is asserted or
+needed. [`OracleFixedPoint.lean`](../Klr/Computability/OracleFixedPoint.lean)
+then proves the parameterized relative recursion theorem: for every actual
+uniformly `A`-recursive body `psi`, there is an ordinary computable family
+of indices `b` such that
+
+$$
+\operatorname{eval}^A(b(e),n)=\psi(e,b(e),n).
+$$
+
+The diagonal specialization supplies the self-referential indices used below.
+The definition in [`DNC.lean`](../Klr/Computability/DNC.lean) is precisely
+`∀ e, f e ∉ OracleEnumeration.eval A e e`. Value completeness also proves
+that a DNC function cannot be computable in its base oracle.
+
+### Relative ML randomness computes DNC
+
+[`RelativeDNC.lean`](../Klr/RelativeDNC.lean) proves a slightly more general
+avoidance theorem. For any partial numerical function `d` recursive in `E`,
+an `E`-ML-random sequence `Z` computes a total function avoiding `d(e)` at
+every input `e`.
+
+At level `n` of the test, index `e` forbids the cylinder of a word `sigma`
+exactly when
+
+$$
+|\sigma|=n+e+1,\qquad \operatorname{encode}(\sigma)\in d(e).
+$$
+
+Single-valuedness and injectivity of the word encoding give at most one
+forbidden cylinder for each `e`. Its measure is at most `2^(-(n+e+1))`, so
+the union over `e` has measure at most `2^-n`. The relative partial graph is
+enumerable by actual computation, making the test uniformly `E`-effective.
+
+Choose a level `n` avoided by `Z`. Then
+
+$$
+f(e)=\operatorname{encode}(Z\mathbin{\upharpoonright}(n+e+1))
+$$
+
+avoids `d(e)` for every `e`. This function is computable from `Z` alone; the
+chosen finite offset `n` is a constant in its program. No effective selection
+of that offset is claimed. Taking `d(e) = eval E e e` proves
+
+```lean
+Klr.MartinLofRandomRelative.exists_dnc
+```
+
+This shifted-prefix test replaces the manuscript's finite-correction step
+and obtains the same oracle bound without a separate patch of the function.
+
+### Convergence bounds for computations in a c.e. oracle
+
+[`CEStages.lean`](../Klr/Computability/CEStages.lean) turns a bounded recognizer
+of `C` relative to `E` into monotone stage oracles: the answer at coordinate
+`i` is true if some earlier recognizer stage has accepted `i`. These stage
+oracles need not have finite support. Only their finite prefixes are used.
+Each coordinate converges to `C`, and agreement on a fixed finite prefix
+is permanent.
+
+[`CEApproximation.lean`](../Klr/Computability/CEApproximation.lean) proves:
+if `E ≤ C`, `C` is c.e. in `E`, and a total function `h` is computable in `C`,
+then there are an `E`-computable optional approximation `a(n,s)` and a
+`C`-computable function `m` with
+
+$$
+s\ge m(n)\quad\Longrightarrow\quad a(n,s)=\operatorname{some}(h(n)).
+$$
+
+At stage `s`, the approximation retains all prefix lengths `0,...,s`, runs
+their ordinary compiled simulations with bound `s`, and selects the first
+successful prefix. Retaining the shorter tables is essential: evaluating
+only the entire growing table need not give one persistent time bound.
+
+Using `C`, together with `E ≤ C`, a finite readiness check looks for a prefix
+`j ≤ s` that already agrees with the true oracle and whose true bounded
+computation succeeds. Such a certificate eventually exists. Its agreement
+persists, all earlier prefixes are also correct, and the successful trial
+at `j` remains successful at later time bounds. The first successful prefix
+therefore always returns `h(n)` from then onward. Longer inaccurate prefixes
+cannot displace it. Actual relative search for a readiness certificate gives
+the function `m`, computable in `C` itself.
+
+### Relative c.e. completeness
+
+[`Arslanov.lean`](../Klr/Computability/Arslanov.lean) proves the DNC form of
+the relative completeness criterion:
+
+$$
+E\le_T C,\quad C\text{ c.e. in }E,\quad
+h\le_T C,\quad h\text{ DNC relative to }E
+\quad\Longrightarrow\quad E'\le_T C.
+$$
+
+The actual fixed-point theorem produces a computable index family `b(e)`.
+Its diagonal computation waits for a stage `s` at which the bounded jump
+enumeration has witnessed `e ∈ E'` and the approximation `a(b(e),s)` is
+defined, then outputs that value.
+
+If a true jump member has not appeared by `m(b(e))`, every successful waiting
+stage is beyond the convergence bound. The diagonal output is then
+`h(b(e))`, contradicting DNC. Hence membership in `E'` is decided by its
+finite approximation at stage `m(b(e))`. This Boolean test is computable in
+`C`, using the proved `E ≤ C`, the `C`-computable modulus, and the ordinary
+computable fixed-point family. No separate least-entry-stage construction is
+needed.
+
+The exported theorem is
+
+```lean
+Klr.Computability.Arslanov.relative_complete
+```
+
+### The final collapse and the two jump bounds
+
+[`BelowFirstJump.lean`](../Klr/BelowFirstJump.lean) sets `E = A ⊕ S` and
+`C = A'` for the hypothetical counterexample. The proved joint bound gives
+`E ≤ C` and `Z ≤ C`. The actual halting jump is c.e. in `A`, hence in `E`.
+The relative ML-randomness of `Z` supplies an `E`-DNC function computable
+from `Z`, and therefore from `C`. Relative completeness now gives
+
+$$
+E'\le_T A',\qquad A''\le_T E',
+$$
+
+contradicting jump strictness. This proves relative KL-to-ML below `A'`.
+The existing ML-to-KL implication gives the equivalence. The zero-oracle
+specialization uses the proved recovery of the ordinary randomness definitions.
+
+[`SeparationJumpBounds.lean`](../Klr/SeparationJumpBounds.lean) combines the
+collapse with the previously constructed fifth-jump separator:
+
+$$
+\exists R\in\mathrm{KLR}\setminus\mathrm{MLR},\qquad
+R\le_T0^{(5)}\quad\text{and}\quad R\nle_T0'.
+$$
+
+The last conclusion is nonreducibility to `0'`; it makes no claim that the
+sequence computes `0'`. There are no remaining proof obligations for this
+collapse under the stated KL convention. Reverse reconstruction from the
+source and filler is unnecessary for the argument, and the other results
+in the manuscript remain outside this development.
 
 ## Verification
 
@@ -591,4 +742,11 @@ Representative checks after `import Klr` are:
 #print axioms Klr.AdaptiveSplitting.filler_martinLofRandom
 #print axioms Klr.AdaptiveSplitting.exists_high_source_martinLof_filler_below_firstJump
 #print axioms Klr.Computability.OracleJump.high_join_below_jump_obstruction
+#print axioms Klr.Computability.OracleEnumeration.exists_parameterized_fixed_point
+#print axioms Klr.MartinLofRandomRelative.exists_dnc
+#print axioms Klr.Computability.CEApproximation.exists_approximation
+#print axioms Klr.Computability.Arslanov.relative_complete
+#print axioms Klr.kolmogorovLovelandRandomRelative_iff_martinLofRandomRelative_below_jump
+#print axioms Klr.kolmogorovLovelandRandom_iff_martinLofRandom_below_firstJump
+#print axioms Klr.exists_separating_sequence_below_fifth_not_below_firstJump
 ```

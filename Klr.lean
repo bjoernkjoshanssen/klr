@@ -54,3 +54,4 @@ public import Klr.AdaptiveSource
 public import Klr.AdaptiveSplitting
 public import Klr.FillerRandomness
 public import Klr.FirstJumpConsequences
+public import Klr.SeparationJumpBounds

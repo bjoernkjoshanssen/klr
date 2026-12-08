@@ -12,8 +12,8 @@ the adaptive source makes `E = A ⊕ S` high over `A`. The filler is computably
 random relative to `E`. If it were not ML-random there, a second highness
 application would contradict jump strictness and `E ⊕ Z ≤ A'`.
 
-This completes the two highness applications. The final collapse still needs
-the separate relative DNC and completeness argument.
+This completes the two highness applications. `BelowFirstJump` combines these
+conclusions with the relative DNC and completeness theorems to prove the collapse.
 -/
 
 @[expose] public section
@@ -51,7 +51,7 @@ theorem filler_martinLofRandom (hKL : KolmogorovLovelandRandomRelative A R)
       (source_filler_join_reduces_firstJump hNR hR))
 
 /-- The high source and ML-random filler remain jointly below the original
-first-jump bound. These are the hypotheses for the remaining DNC/completeness step. -/
+first-jump bound. These are the hypotheses used by the DNC/completeness step. -/
 theorem exists_high_source_martinLof_filler_below_firstJump
     (hKL : KolmogorovLovelandRandomRelative A R)
     (hNR : ¬MartinLofRandomRelative A R) (hR : Reduces R (jump A)) :

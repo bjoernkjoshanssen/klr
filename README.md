@@ -132,11 +132,28 @@ The further classical implications from lowness to an arithmetical bound,
 and from that bound plus hyperimmune-freeness to computability, are outside
 this formalization.
 
-## Toward the collapse below the first jump
+## Collapse below the first jump
 
-The manuscript communicated by Keshav Srinivasan proposes that, for every
-oracle `A`, relative KL and ML randomness agree on sequences reducible to
-`A'`. **This collapse theorem is not yet proved in the repository.**
+Section 2 of the manuscript communicated by Keshav Srinivasan is now
+formalized: **for every oracle `A`, relative KL and ML randomness agree on
+sequences reducible to `A'`**, under the repository's total computable-real
+strategy convention. The entry point in
+[`BelowFirstJump.lean`](Klr/BelowFirstJump.lean) is
+
+```lean
+Klr.kolmogorovLovelandRandomRelative_iff_martinLofRandomRelative_below_jump
+```
+
+The ordinary specialization is
+
+```lean
+Klr.kolmogorovLovelandRandom_iff_martinLofRandom_below_firstJump
+```
+
+Combining this with the effective separation gives a sequence in
+`KLR \ MLR` that is below `0^(5)` and is not below `0'`, in
+[`SeparationJumpBounds.lean`](Klr/SeparationJumpBounds.lean). This does not
+assert comparability with `0'` in the other direction.
 
 The development supplies genuine relative effective opens and ML tests,
 computable-oracle recovery, and the proved implication `MLR^A → KLR^A → CR^A`.
@@ -169,9 +186,21 @@ Applying highness to the source and then to the filler now gives
 [`FirstJumpConsequences.lean`](Klr/FirstJumpConsequences.lean). A second highness
 inequality would collapse the jump of `A ⊕ S`, so the filler must be ML-random.
 
-The [first-jump note](docs/below-first-jump.md) assesses Section 2 of the
-manuscript, describes the completed splitting and highness arguments, and
-records the remaining relative DNC/Arslanov obligations.
+[`RelativeDNC.lean`](Klr/RelativeDNC.lean) proves that an `E`-ML-random `Z`
+computes an `E`-DNC function from `Z` alone. One avoided level of a shifted
+prefix test supplies a single program constant that avoids every diagonal
+value. The single-valued oracle enumeration, its value completeness,
+parameterization for each fixed oracle, and relative fixed points are proved.
+
+[`Computability/Arslanov.lean`](Klr/Computability/Arslanov.lean) proves the
+relative completeness criterion. Its c.e.-oracle approximation retains shorter
+finite tables, and a check computable in the upper oracle supplies a permanent
+convergence bound. Applying completeness to `E = A ⊕ S` and `C = A'` gives
+`E' ≤ A'`, contradicting the proved highness inequality `A'' ≤ E'`.
+
+The [first-jump note](docs/below-first-jump.md) explains the complete argument,
+the actual oracle computation proofs, and the simplifications made during
+formalization.
 The other results in that manuscript are outside this development.
 
 ## Oracle computation and jump foundations
@@ -310,6 +339,13 @@ classical global choices and the ordinary programs needed for short descriptions
 | [Highness](Klr/Computability/Highness.lean) | A relative dominating function yields the second-jump reduction, using bounded witness checks |
 | [RelativeHighness](Klr/RelativeHighness.lean) | Relative computable randomness without relative ML randomness forces a high oracle join |
 | [FirstJumpConsequences](Klr/FirstJumpConsequences.lean) | The concrete source join has jump degree `A''`, and its filler is ML-random relative to that join |
+| [OracleEnumeration](Klr/Computability/OracleEnumeration.lean) | A genuine single-valued universal oracle evaluator, with sound finite-table realization and value completeness |
+| [OracleFixedPoint](Klr/Computability/OracleFixedPoint.lean) | Relative recursion with parameters, using the proved [per-oracle parameterizer](Klr/Computability/OracleEnumerationParameter.lean) |
+| [RelativeDNC](Klr/RelativeDNC.lean) | Relative ML randomness computes DNC from the random sequence alone, via a shifted-prefix ML test |
+| [CEApproximation](Klr/Computability/CEApproximation.lean) | Computations in a relatively c.e. upper oracle admit a base-oracle approximation with an upper-oracle-computable convergence bound |
+| [Arslanov](Klr/Computability/Arslanov.lean) | Relative c.e. completeness from DNC, using actual self-reference and bounded jump tests |
+| [BelowFirstJump](Klr/BelowFirstJump.lean) | Fully relativized KL/ML collapse below the first jump and the ordinary `0'` specialization |
+| [SeparationJumpBounds](Klr/SeparationJumpBounds.lean) | A separating sequence below `0^(5)` that is not reducible to `0'` |
 
 These definitions enforce **uniform** effectiveness. It would be incorrect to
 define a Martin-Löf test merely by requiring each level separately to be

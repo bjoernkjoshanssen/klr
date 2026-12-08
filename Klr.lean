@@ -53,3 +53,4 @@ public import Klr.RelativizedMLImpliesKL
 public import Klr.AdaptiveSource
 public import Klr.AdaptiveSplitting
 public import Klr.FillerRandomness
+public import Klr.FirstJumpConsequences

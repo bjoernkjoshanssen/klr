@@ -158,10 +158,20 @@ so every intended wager eventually becomes ready. Clipped rational wager
 fractions ensure legality on every transcript, while the simulator preserves
 the martingale's capital exactly on the intended input.
 
+[`RelativeHighness.lean`](Klr/RelativeHighness.lean) proves the fully relative
+highness implication `Y ∈ CR^A \ MLR^A → A'' ≤ (A ⊕ Y)'`. Finite stages of a
+failed test give an `A ⊕ Y`-computable dominating function; an explicit weighted
+clopen martingale proves domination. The degree argument computes the actual
+second jump using bounded witness checks and a proved jump-limit theorem.
+
+Applying highness to the source and then to the filler now gives
+`(A ⊕ S)' ≡ A''` and **`Z ∈ MLR^(A ⊕ S)`** whenever `R ≤ A'`, in
+[`FirstJumpConsequences.lean`](Klr/FirstJumpConsequences.lean). A second highness
+inequality would collapse the jump of `A ⊕ S`, so the filler must be ML-random.
+
 The [first-jump note](docs/below-first-jump.md) assesses Section 2 of the
-manuscript, describes the completed splitting construction, and records the
-remaining highness and relative DNC/Arslanov obligations.
-The final degree obstructions are already proved using jump strictness.
+manuscript, describes the completed splitting and highness arguments, and
+records the remaining relative DNC/Arslanov obligations.
 The other results in that manuscript are outside this development.
 
 ## Oracle computation and jump foundations
@@ -292,6 +302,14 @@ classical global choices and the ordinary programs needed for short descriptions
 | [FillerScheduler](Klr/FillerScheduler.lean) | Every transcript gives fresh source or filler queries; [computability](Klr/FillerSchedulerComputable.lean) and [fair capital](Klr/FillerSchedulerCapital.lean) make this a total relative strategy |
 | [FillerSimulation](Klr/FillerSimulation.lean) | Actual cache correctness, with [progress](Klr/FillerSimulationProgress.lean) reaching every filler prefix |
 | [FillerRandomness](Klr/FillerRandomness.lean) | Exact capital simulation, relative computable randomness of the filler, and the complete splitting properties needed below the first jump |
+| [ClopenCapital](Klr/ClopenCapital.lean) | Exact computable conditional capital of a finite cylinder union, fairness, and eventual payout on each member |
+| [ClopenSeries](Klr/ClopenSeries.lean) | A normalized computable martingale from weighted clopens, with an explicit geometric tail bound and success at arbitrarily high hits |
+| [RandomnessDomination](Klr/RandomnessDomination.lean) | Test-hitting stages computable in the sequence join dominate every base-oracle-computable function |
+| [JumpLimit](Klr/Computability/JumpLimit.lean) | The jump computes limits of eventually constant Boolean rows using actual relative search |
+| [DoubleJumpHierarchy](Klr/Computability/DoubleJumpHierarchy.lean) | An actual relative Sigma-2 presentation of second-jump membership from finite oracle simulations |
+| [Highness](Klr/Computability/Highness.lean) | A relative dominating function yields the second-jump reduction, using bounded witness checks |
+| [RelativeHighness](Klr/RelativeHighness.lean) | Relative computable randomness without relative ML randomness forces a high oracle join |
+| [FirstJumpConsequences](Klr/FirstJumpConsequences.lean) | The concrete source join has jump degree `A''`, and its filler is ML-random relative to that join |
 
 These definitions enforce **uniform** effectiveness. It would be incorrect to
 define a Martin-Löf test merely by requiring each level separately to be

@@ -16,10 +16,11 @@ fifth-jump upper bound on a separating sequence.
 
 **Status: the relative randomness foundations, universal test with finite
 stages, finite-prefix invariance, the complete adaptive splitting properties
-needed by the degree argument, and final degree obstructions are proved.
-The collapse theorem itself is not yet proved.** Relative highness and
-relative DNC/completeness remain proof obligations; neither is an axiom
-of this development.
+needed by the degree argument, relative highness, both highness applications,
+and final degree obstructions are proved. The filler is now proved ML-random
+relative to the source join. The collapse theorem itself is not yet proved.**
+Relative DNC/completeness remains a proof obligation, not an axiom of this
+development.
 
 ## Assessment of the manuscript
 
@@ -374,6 +375,102 @@ Z\in\mathrm{CR}^{A\oplus S},\qquad
 (A\oplus S)\oplus Z\le_T A'.
 $$
 
+### Relative highness from computable randomness
+
+[`RelativeHighness.lean`](../Klr/RelativeHighness.lean) proves
+
+$$
+Y\in\mathrm{CR}^{A}\setminus\mathrm{MLR}^{A}
+\quad\Longrightarrow\quad
+A''\le_T(A\oplus Y)'.
+$$
+
+This is the relative highness direction associated with Nies, Stephan, and
+Terwijn, [*Randomness, relativization and Turing degrees*, Proposition 4.1
+and Theorem 4.2](https://www.math.ru.nl/~terwijn/publications/jslrevision.pdf).
+The proof here uses a direct martingale argument, so no Schnorr-randomness
+definition or intermediate equivalence is needed.
+
+First, [`StagedTestHitting.lean`](../Klr/StagedTestHitting.lean) computes
+covering stages for a failed universal test. Membership in a finite stage is
+decided by reading a prefix long enough to resolve every listed cylinder.
+Searching for an accepting stage uses only `A ⊕ Y`; universality proves
+termination. Selecting any successful stage suffices. For the even levels,
+write this function as `f`, so
+
+$$
+Y\in U^A_{2(k+1),f(k)}.
+$$
+
+If an `A`-computable function `g` satisfies `f(k) ≤ g(k)` arbitrarily far
+out, stage monotonicity places `Y` in arbitrarily high members of the
+uniformly `A`-computable clopen family
+
+$$
+V_k=U^A_{2(k+1),g(k)},\qquad \lambda(V_k)\le 2^{-2(k+1)}.
+$$
+
+[`ClopenCapital.lean`](../Klr/ClopenCapital.lean) computes the conditional
+capital of any finite cylinder union exactly as a rational number. Actual
+intersection and union measures handle overlapping cylinders and repetitions.
+[`ClopenSeries.lean`](../Klr/ClopenSeries.lean) then constructs
+
+$$
+D(\sigma)=\sum_{k\ge0}2^{k+1}
+\frac{\lambda(V_k\cap[\sigma])}{\lambda([\sigma])}.
+$$
+
+The sum is fair and nonnegative, with `D(empty) ≤ 1`. Its tail from index
+`N` is bounded by `2^|sigma| * 2^-N`. This explicit bound makes the real
+capital uniformly `A`-computable. Adding the constant `1 - D(empty)` gives
+initial capital exactly one and preserves fairness and nonnegativity. The
+rational approximation truncates both `D(sigma)` and `D(empty)` at
+`N = |sigma| + n + 1`, giving error at most `2^-n`.
+
+Every membership in `V_k` eventually makes its conditional-capital term
+equal one, paying `2^(k+1)`. Arbitrarily high hits therefore force success,
+contradicting `Y ∈ CR^A`. Consequently `f` eventually strictly exceeds each
+total `A`-computable function. The concrete theorem in
+[`RandomnessDomination.lean`](../Klr/RandomnessDomination.lean) is
+
+```lean
+Klr.ComputablyRandomRelative.exists_dominating
+```
+
+The degree-theoretic step is also proved for the actual oracle machines.
+[`Computability/JumpLimit.lean`](../Klr/Computability/JumpLimit.lean) shows
+that `E'` computes the limit of any uniformly `E`-computable Boolean table
+whose rows eventually stabilize. The jump decides whether a candidate stage
+has a later disagreement; relative minimization finds a stable stage. A
+computable convergence modulus is not assumed.
+
+[`Computability/Highness.lean`](../Klr/Computability/Highness.lean) uses a
+function `f ≤_T E` dominating every total `A`-computable function, with the
+explicit hypothesis `A ≤_T E`, to make bounded checks of relative Pi-2
+predicates eventually correct. When every input has a witness, a total `A`-computable
+function bounds the witnesses needed for each finite initial segment, and
+domination makes all those checks succeed eventually. If an input has no
+witness, every sufficiently long check fails. The jump-limit theorem thus
+decides the predicate in `E'`.
+
+To apply this to `A''`,
+[`Computability/DoubleJumpHierarchy.lean`](../Klr/Computability/DoubleJumpHierarchy.lean)
+constructs an actual Sigma-2 presentation of halting relative to `A'`.
+The bounded `A`-computable approximations to the bits of `A'` stabilize on
+every fixed finite oracle table. A fixed bounded trial with oracle `A'`
+succeeds exactly when the corresponding approximated trial eventually
+always succeeds. Existential quantification over the trial and stabilization
+stage gives the required Sigma-2 formula. This closes the second-jump
+reduction without assuming a completeness theorem for the hierarchy.
+
+The resulting reusable interfaces are
+
+```lean
+Klr.Computability.OracleJump.doubleJump_reduces_jump_of_dominating
+Klr.ComputablyRandomRelative.high_of_not_martinLofRandom
+Klr.ComputablyRandomRelative.martinLofRandom_of_not_high
+```
+
 ### Joins and the final degree contradiction
 
 [`Computability/Join.lean`](../Klr/Computability/Join.lean) defines ordinary
@@ -405,23 +502,41 @@ contrary to jump strictness. Separately, `E' ≤ A'` is impossible because it
 would imply `A'' ≤ A'`. This shorter chain avoids the manuscript's optional
 passage through a third jump.
 
-These are direct theorems about reductions. They do not assert the
-highness or completeness results needed to obtain their hypotheses.
+These are direct theorems about reductions. The highness theorem now supplies
+the first hypothesis for the concrete source; the completeness theorem
+needed for the last contradiction remains to be proved.
+
+### The filler is ML-random relative to the source join
+
+[`FirstJumpConsequences.lean`](../Klr/FirstJumpConsequences.lean) applies
+relative highness to the actual splitting construction. Set `E = A ⊕ S`.
+The source is in `CR^A \ MLR^A`, so `A'' ≤ E'`. The already proved bound
+`E ⊕ Z ≤ A'` also gives `E' ≤ A''`. Thus
+
+$$
+E'\equiv_T A''.
+$$
+
+If the filler were not ML-random relative to `E`, its proved computable
+randomness would give `E'' ≤ (E ⊕ Z)'` by another application of highness.
+The jump obstruction above rules this out. Hence
+
+$$
+Z\in\mathrm{MLR}^{E},\qquad E\oplus Z\le_T A'.
+$$
+
+The concrete theorems are
+
+```lean
+Klr.AdaptiveSplitting.source_join_high
+Klr.AdaptiveSplitting.source_jump_equivalent_doubleJump
+Klr.AdaptiveSplitting.filler_martinLofRandom
+Klr.AdaptiveSplitting.exists_high_source_martinLof_filler_below_firstJump
+```
 
 ## Remaining proof milestones
 
-1. **Relative highness from computable randomness without ML randomness.**
-   Prove `Y ∈ CR^A \ MLR^A` implies `A'' ≤ (A ⊕ Y)'`. The manuscript gives
-   a direct weighted-clopen martingale proof: failure to dominate yields an
-   oracle-computable martingale, with an explicit geometric tail bound.
-   The resulting dominating function must then be connected to the actual
-   second jump. The existing hierarchy-to-jump upper bound alone is not
-   this completeness theorem. The classical highness implication is also
-   supported by Nies, Stephan, and Terwijn,
-   [*Randomness, relativization and Turing degrees*, Proposition 4.1 and
-   Theorem 4.2](https://www.math.ru.nl/~terwijn/publications/jslrevision.pdf).
-
-2. **An acceptable enumeration of single-valued oracle computations.**
+1. **An acceptable enumeration of single-valued oracle computations.**
    The current `OracleJump.partial_table` is sufficient for halting domains
    and for relative effective opens. Arbitrary finite-prefix simulation
    codes can, however, return different values on different prefix lengths.
@@ -429,7 +544,7 @@ highness or completeness results needed to obtain their hypotheses.
    in DNC. A genuine uniform oracle interpreter, effective parameterization,
    and a relative fixed-point theorem are needed.
 
-3. **Relative DNC and Arslanov.**
+2. **Relative DNC and Arslanov.**
    Prove that an `E`-ML-random sequence computes a DNC function relative to
    `E`, then prove the relative completeness criterion for a set `C` that
    is c.e. in `E` and satisfies `E ≤ C`. The finite corrections in the DNC
@@ -437,17 +552,17 @@ highness or completeness results needed to obtain their hypotheses.
    the random sequence alone. The inequality `E ≤ C` is essential to the
    stabilization-bound argument in Arslanov's theorem.
 
-4. **Assembly.**
-   Set `E = A ⊕ S`. The first highness application gives `A'' ≤ E'`.
-   The second, together with the checked bound `E ⊕ Z ≤ A'` and jump
-   obstruction, forces `Z ∈ MLR^E`. DNC and Arslanov with `C = A'` then
-   give the impossible reduction `E' ≤ A'`. Reverse reconstruction of
-   `R` from the source and filler is unnecessary for this target.
+3. **Final assembly.**
+   Use the now proved `A'' ≤ E'`, `Z ∈ MLR^E`, and `E ⊕ Z ≤ A'`.
+   DNC and Arslanov with `C = A'` should give the impossible reduction
+   `E' ≤ A'`. Reverse reconstruction of `R` from the source and filler
+   is unnecessary for this target.
 
-The remaining work is the relative highness and oracle recursion/completeness
-development. The adaptive splitting construction is complete for the target's
-needs. The collapse argument needs no additional limiting measure or Borel
-partition construction. Mathlib remains the only external library dependency.
+The remaining work is the oracle recursion/completeness development and its
+application. Adaptive splitting, relative highness, and the ML-randomness of
+the filler are complete for the target's needs. The collapse argument needs
+no additional limiting measure or Borel partition construction. Mathlib
+remains the only external library dependency.
 
 ## Verification
 
@@ -470,5 +585,10 @@ Representative checks after `import Klr` are:
 #print axioms Klr.computablyRandomRelative_iff_no_reserved_rational
 #print axioms Klr.AdaptiveSplitting.filler_computablyRandom
 #print axioms Klr.AdaptiveSplitting.exists_source_filler_below_firstJump
+#print axioms Klr.ComputablyRandomRelative.exists_dominating
+#print axioms Klr.Computability.OracleJump.doubleJump_reduces_jump_of_dominating
+#print axioms Klr.ComputablyRandomRelative.high_of_not_martinLofRandom
+#print axioms Klr.AdaptiveSplitting.filler_martinLofRandom
+#print axioms Klr.AdaptiveSplitting.exists_high_source_martinLof_filler_below_firstJump
 #print axioms Klr.Computability.OracleJump.high_join_below_jump_obstruction
 ```

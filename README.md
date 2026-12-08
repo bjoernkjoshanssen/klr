@@ -132,6 +132,24 @@ The further classical implications from lowness to an arithmetical bound,
 and from that bound plus hyperimmune-freeness to computability, are outside
 this formalization.
 
+## Toward the collapse below the first jump
+
+The manuscript communicated by Keshav Srinivasan proposes that, for every
+oracle `A`, relative KL and ML randomness agree on sequences reducible to
+`A'`. **This collapse theorem is not yet proved in the repository.**
+
+The initial development supplies genuine relative effective opens and ML
+tests, computable-oracle recovery, and the proved implication
+`MLR^A → KLR^A → CR^A`. It also implements the adaptive source scan, proves
+that its output is computable from `A ⊕ R` and is `A`-computably random when
+`R` is `A`-KL-random, and checks the final degree obstructions using the
+existing jump strictness theorem.
+
+The [first-jump note](docs/below-first-jump.md) assesses Section 2 of the
+manuscript and records the remaining universal-test, highness, relative
+DNC/Arslanov, and filler-simulation obligations. The other results in that
+manuscript are outside this development.
+
 ## Oracle computation and jump foundations
 
 [`Klr.Computability`](Klr/Computability.lean) provides the foundations used by

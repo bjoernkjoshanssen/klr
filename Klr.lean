@@ -49,3 +49,9 @@ public import Klr.Separation
 public import Klr.BaseInvariance
 public import Klr.EffectiveSeparation
 public import Klr.LownessHyperimmune
+public import Klr.RelativizedMLImpliesKL
+public import Klr.AdaptiveSource
+public import Klr.AdaptiveSplitting
+public import Klr.FillerRandomness
+public import Klr.FirstJumpConsequences
+public import Klr.SeparationJumpBounds

@@ -132,6 +132,77 @@ The further classical implications from lowness to an arithmetical bound,
 and from that bound plus hyperimmune-freeness to computability, are outside
 this formalization.
 
+## Collapse below the first jump
+
+Section 2 of the manuscript communicated by Keshav Srinivasan is now
+formalized: **for every oracle `A`, relative KL and ML randomness agree on
+sequences reducible to `A'`**, under the repository's total computable-real
+strategy convention. The entry point in
+[`BelowFirstJump.lean`](Klr/BelowFirstJump.lean) is
+
+```lean
+Klr.kolmogorovLovelandRandomRelative_iff_martinLofRandomRelative_below_jump
+```
+
+The ordinary specialization is
+
+```lean
+Klr.kolmogorovLovelandRandom_iff_martinLofRandom_below_firstJump
+```
+
+Combining this with the effective separation gives a sequence in
+`KLR \ MLR` that is below `0^(5)` and is not below `0'`, in
+[`SeparationJumpBounds.lean`](Klr/SeparationJumpBounds.lean). This does not
+assert comparability with `0'` in the other direction.
+
+The development supplies genuine relative effective opens and ML tests,
+computable-oracle recovery, and the proved implication `MLR^A → KLR^A → CR^A`.
+It now constructs a universal relative test with oracle-computable finite
+clopen stages and proves invariance of relative ML randomness under adding
+or deleting finite prefixes.
+
+The concrete adaptive split, completed in
+[`FillerRandomness.lean`](Klr/FillerRandomness.lean), turns an input in
+`KLR^A \ MLR^A` into a source `S` in `CR^A \ MLR^A` and a filler sequence
+`Z ∈ CR^(A ⊕ S)`. Filler positions are strictly increasing, are never read by
+the source scan, and are computable from `A ⊕ S`. Both sequences are
+computable from `A ⊕ R`, giving `(A ⊕ S) ⊕ Z ≤ A'` whenever `R ≤ A'`.
+
+The filler proof constructs an actual total `A`-computable KL strategy from
+any successful relative filler martingale. Waiting queries read fresh source
+bits with zero wagers. Bounded computations retain shorter source prefixes,
+so every intended wager eventually becomes ready. Clipped rational wager
+fractions ensure legality on every transcript, while the simulator preserves
+the martingale's capital exactly on the intended input.
+
+[`RelativeHighness.lean`](Klr/RelativeHighness.lean) proves the fully relative
+highness implication `Y ∈ CR^A \ MLR^A → A'' ≤ (A ⊕ Y)'`. Finite stages of a
+failed test give an `A ⊕ Y`-computable dominating function; an explicit weighted
+clopen martingale proves domination. The degree argument computes the actual
+second jump using bounded witness checks and a proved jump-limit theorem.
+
+Applying highness to the source and then to the filler now gives
+`(A ⊕ S)' ≡ A''` and **`Z ∈ MLR^(A ⊕ S)`** whenever `R ≤ A'`, in
+[`FirstJumpConsequences.lean`](Klr/FirstJumpConsequences.lean). A second highness
+inequality would collapse the jump of `A ⊕ S`, so the filler must be ML-random.
+
+[`RelativeDNC.lean`](Klr/RelativeDNC.lean) proves that an `E`-ML-random `Z`
+computes an `E`-DNC function from `Z` alone. One avoided level of a shifted
+prefix test supplies a single program constant that avoids every diagonal
+value. The single-valued oracle enumeration, its value completeness,
+parameterization for each fixed oracle, and relative fixed points are proved.
+
+[`Computability/Arslanov.lean`](Klr/Computability/Arslanov.lean) proves the
+relative completeness criterion. Its c.e.-oracle approximation retains shorter
+finite tables, and a check computable in the upper oracle supplies a permanent
+convergence bound. Applying completeness to `E = A ⊕ S` and `C = A'` gives
+`E' ≤ A'`, contradicting the proved highness inequality `A'' ≤ E'`.
+
+The [first-jump note](docs/below-first-jump.md) explains the complete argument,
+the actual oracle computation proofs, and the simplifications made during
+formalization.
+The other results in that manuscript are outside this development.
+
 ## Oracle computation and jump foundations
 
 [`Klr.Computability`](Klr/Computability.lean) provides the foundations used by
@@ -247,6 +318,34 @@ classical global choices and the ordinary programs needed for short descriptions
 | [AffineDescription](Klr/AffineDescription.lean) | An actual binary program/input interpreter, uniformly c.e. affine cylinder enumeration, and a genuine Martin-Löf test with the proved plain-description budget |
 | [AffineProgramLength](Klr/AffineProgramLength.lean) | Explicit compiler length bounds and eventual rank budgets for polynomially bounded input and paired advice |
 | [AffineDescriptionSeparation](Klr/AffineDescriptionSeparation.lean) | Modular separation using the implemented interpreter, instantiated by the stage estimates and actual short programs from the completed construction |
+| [RelativizedPrefixInvariance](Klr/RelativizedPrefixInvariance.lean) | Relative ML randomness is invariant under adding or deleting finite prefixes and under equality of tails |
+| [FiniteClopen](Klr/FiniteClopen.lean) | Exact computable rational measure of finite cylinder unions, including overlaps and repetitions |
+| [TrimmedOpenStages](Klr/TrimmedOpenStages.lean) | Oracle-computable finite stages clipped to a dyadic budget; valid open sets survive clipping unchanged |
+| [UniversalMartinLof](Klr/UniversalMartinLof.lean) | An actual universal relative ML test with finite stages, using [bounded enumeration](Klr/RelativeOpenStages.lean) and the [staged-test interface](Klr/StagedMartinLof.lean) |
+| [AdaptiveTestRouter](Klr/AdaptiveTestRouter.lean) | Source nonrandomness, an unbounded test counter, and infinitely many unread filler positions, using the [online router](Klr/AdaptiveRouter.lean) |
+| [FillerExtraction](Klr/FillerExtraction.lean) | Canonical increasing enumeration of every filler position, computability of positions in the source join, and input reductions for the filler sequence |
+| [AdaptiveSplitting](Klr/AdaptiveSplitting.lean) | Concrete source and filler built from the constructed universal test, source in relative CR minus MLR, and the combined first-jump bound |
+| [RelativizedRationalCapital](Klr/RelativizedRationalCapital.lean) | Positive rational capital with reserve suffices for relative computable randomness; exact legal fractional wagers |
+| [FiniteSource](Klr/Computability/FiniteSource.lean) | Actual bounded oracle simulation from a finite source prefix, soundness, and persistent eventual convergence; packaged as [SourceApproximation](Klr/Computability/SourceApproximation.lean) |
+| [AdaptiveFillerCoordinates](Klr/AdaptiveFillerCoordinates.lean) | Finite source caches compute their reserved filler lists, preserving indices and keeping all source queries disjoint |
+| [FillerScheduler](Klr/FillerScheduler.lean) | Every transcript gives fresh source or filler queries; [computability](Klr/FillerSchedulerComputable.lean) and [fair capital](Klr/FillerSchedulerCapital.lean) make this a total relative strategy |
+| [FillerSimulation](Klr/FillerSimulation.lean) | Actual cache correctness, with [progress](Klr/FillerSimulationProgress.lean) reaching every filler prefix |
+| [FillerRandomness](Klr/FillerRandomness.lean) | Exact capital simulation, relative computable randomness of the filler, and the complete splitting properties needed below the first jump |
+| [ClopenCapital](Klr/ClopenCapital.lean) | Exact computable conditional capital of a finite cylinder union, fairness, and eventual payout on each member |
+| [ClopenSeries](Klr/ClopenSeries.lean) | A normalized computable martingale from weighted clopens, with an explicit geometric tail bound and success at arbitrarily high hits |
+| [RandomnessDomination](Klr/RandomnessDomination.lean) | Test-hitting stages computable in the sequence join dominate every base-oracle-computable function |
+| [JumpLimit](Klr/Computability/JumpLimit.lean) | The jump computes limits of eventually constant Boolean rows using actual relative search |
+| [DoubleJumpHierarchy](Klr/Computability/DoubleJumpHierarchy.lean) | An actual relative Sigma-2 presentation of second-jump membership from finite oracle simulations |
+| [Highness](Klr/Computability/Highness.lean) | A relative dominating function yields the second-jump reduction, using bounded witness checks |
+| [RelativeHighness](Klr/RelativeHighness.lean) | Relative computable randomness without relative ML randomness forces a high oracle join |
+| [FirstJumpConsequences](Klr/FirstJumpConsequences.lean) | The concrete source join has jump degree `A''`, and its filler is ML-random relative to that join |
+| [OracleEnumeration](Klr/Computability/OracleEnumeration.lean) | A genuine single-valued universal oracle evaluator, with sound finite-table realization and value completeness |
+| [OracleFixedPoint](Klr/Computability/OracleFixedPoint.lean) | Relative recursion with parameters, using the proved [per-oracle parameterizer](Klr/Computability/OracleEnumerationParameter.lean) |
+| [RelativeDNC](Klr/RelativeDNC.lean) | Relative ML randomness computes DNC from the random sequence alone, via a shifted-prefix ML test |
+| [CEApproximation](Klr/Computability/CEApproximation.lean) | Computations in a relatively c.e. upper oracle admit a base-oracle approximation with an upper-oracle-computable convergence bound |
+| [Arslanov](Klr/Computability/Arslanov.lean) | Relative c.e. completeness from DNC, using actual self-reference and bounded jump tests |
+| [BelowFirstJump](Klr/BelowFirstJump.lean) | Fully relativized KL/ML collapse below the first jump and the ordinary `0'` specialization |
+| [SeparationJumpBounds](Klr/SeparationJumpBounds.lean) | A separating sequence below `0^(5)` that is not reducible to `0'` |
 
 These definitions enforce **uniform** effectiveness. It would be incorrect to
 define a Martin-Löf test merely by requiring each level separately to be

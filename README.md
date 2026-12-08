@@ -144,17 +144,23 @@ It now constructs a universal relative test with oracle-computable finite
 clopen stages and proves invariance of relative ML randomness under adding
 or deleting finite prefixes.
 
-The concrete adaptive router in
-[`AdaptiveSplitting.lean`](Klr/AdaptiveSplitting.lean) turns an input in
-`KLR^A \ MLR^A` into a source `S` in `CR^A \ MLR^A` and an infinite filler
-sequence `Z`. Filler positions are strictly increasing, are never read by
+The concrete adaptive split, completed in
+[`FillerRandomness.lean`](Klr/FillerRandomness.lean), turns an input in
+`KLR^A \ MLR^A` into a source `S` in `CR^A \ MLR^A` and a filler sequence
+`Z ∈ CR^(A ⊕ S)`. Filler positions are strictly increasing, are never read by
 the source scan, and are computable from `A ⊕ S`. Both sequences are
 computable from `A ⊕ R`, giving `(A ⊕ S) ⊕ Z ≤ A'` whenever `R ≤ A'`.
-**Computable randomness of `Z` relative to `A ⊕ S` remains unproved.**
+
+The filler proof constructs an actual total `A`-computable KL strategy from
+any successful relative filler martingale. Waiting queries read fresh source
+bits with zero wagers. Bounded computations retain shorter source prefixes,
+so every intended wager eventually becomes ready. Clipped rational wager
+fractions ensure legality on every transcript, while the simulator preserves
+the martingale's capital exactly on the intended input.
 
 The [first-jump note](docs/below-first-jump.md) assesses Section 2 of the
-manuscript, describes the completed source construction, and records the
-remaining highness, relative DNC/Arslanov, and filler-simulation obligations.
+manuscript, describes the completed splitting construction, and records the
+remaining highness and relative DNC/Arslanov obligations.
 The final degree obstructions are already proved using jump strictness.
 The other results in that manuscript are outside this development.
 
@@ -280,6 +286,12 @@ classical global choices and the ordinary programs needed for short descriptions
 | [AdaptiveTestRouter](Klr/AdaptiveTestRouter.lean) | Source nonrandomness, an unbounded test counter, and infinitely many unread filler positions, using the [online router](Klr/AdaptiveRouter.lean) |
 | [FillerExtraction](Klr/FillerExtraction.lean) | Canonical increasing enumeration of every filler position, computability of positions in the source join, and input reductions for the filler sequence |
 | [AdaptiveSplitting](Klr/AdaptiveSplitting.lean) | Concrete source and filler built from the constructed universal test, source in relative CR minus MLR, and the combined first-jump bound |
+| [RelativizedRationalCapital](Klr/RelativizedRationalCapital.lean) | Positive rational capital with reserve suffices for relative computable randomness; exact legal fractional wagers |
+| [FiniteSource](Klr/Computability/FiniteSource.lean) | Actual bounded oracle simulation from a finite source prefix, soundness, and persistent eventual convergence; packaged as [SourceApproximation](Klr/Computability/SourceApproximation.lean) |
+| [AdaptiveFillerCoordinates](Klr/AdaptiveFillerCoordinates.lean) | Finite source caches compute their reserved filler lists, preserving indices and keeping all source queries disjoint |
+| [FillerScheduler](Klr/FillerScheduler.lean) | Every transcript gives fresh source or filler queries; [computability](Klr/FillerSchedulerComputable.lean) and [fair capital](Klr/FillerSchedulerCapital.lean) make this a total relative strategy |
+| [FillerSimulation](Klr/FillerSimulation.lean) | Actual cache correctness, with [progress](Klr/FillerSimulationProgress.lean) reaching every filler prefix |
+| [FillerRandomness](Klr/FillerRandomness.lean) | Exact capital simulation, relative computable randomness of the filler, and the complete splitting properties needed below the first jump |
 
 These definitions enforce **uniform** effectiveness. It would be incorrect to
 define a Martin-Löf test merely by requiring each level separately to be

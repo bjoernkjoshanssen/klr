@@ -15,11 +15,11 @@ For the computable empty oracle this would exclude every sequence in
 fifth-jump upper bound on a separating sequence.
 
 **Status: the relative randomness foundations, universal test with finite
-stages, finite-prefix invariance, concrete nonrandom source, canonical
-infinite filler extraction, and final degree obstructions are proved.
-The collapse theorem itself is not yet proved.** Filler randomness,
-highness, and relative DNC/completeness remain proof obligations; none is
-an axiom of this development.
+stages, finite-prefix invariance, the complete adaptive splitting properties
+needed by the degree argument, and final degree obstructions are proved.
+The collapse theorem itself is not yet proved.** Relative highness and
+relative DNC/completeness remain proof obligations; neither is an axiom
+of this development.
 
 ## Assessment of the manuscript
 
@@ -46,8 +46,9 @@ along the physical source scan. Filler computable randomness relative to
 the source requires a more involved total simulation. While a virtual
 computation waits, the physical strategy reads fresh source coordinates
 with zero wagers. This never consumes a future filler betting coordinate.
-Exact rational checks enforce fairness and nonnegative capital even for
-source oracles on which the simulated program is incorrect or divergent.
+Clipping rational wager fractions to `[-1,1]` enforces fairness and
+nonnegative capital even for source oracles on which the simulated program
+is incorrect or divergent. Genuine legal wagers are unchanged by clipping.
 
 Formalizing that simulation needs both safety and progress proofs. On every
 input, physical queries must remain fresh and wagers legal. On the actual
@@ -250,10 +251,128 @@ Klr.AdaptiveSplitting.fillerPosition_computableIn_source
 Klr.AdaptiveSplitting.source_filler_join_reduces_firstJump
 ```
 
-These statements do not assert that `Z` is computably random relative to
-`A ⊕ S`. Proving that assertion is the remaining construction step. The
-source-only computation of filler positions will let the betting simulator
-find future filler coordinates without consulting their values.
+The source-only computation of filler positions lets the betting simulator
+find future filler coordinates without consulting their values. Relative
+computable randomness of the filler is established by the following
+simulation, which completes the splitting properties needed by the target.
+
+### Rational capital and finite-source computation
+
+[`RelativizedRationalCapital.lean`](../Klr/RelativizedRationalCapital.lean)
+proves that a successful relative computable real martingale has a successful
+rational martingale in the same oracle. The rational capital starts at one,
+is at least `1/4` on every word, and dominates half the original real
+capital. Its exact signed wager fraction is
+
+$$
+w(v)=\frac{q(v1)-q(v0)}{2q(v)},\qquad |w(v)|<1,
+$$
+
+and the multiplicative update recovers each child capital exactly. This
+gives the reusable equivalence
+
+```lean
+Klr.computablyRandomRelative_iff_no_reserved_rational
+```
+
+[`Computability/FiniteSource.lean`](../Klr/Computability/FiniteSource.lean)
+compiles a function computable in `A ⊕ S` to a fixed ordinary partial
+program operating on finite joined-oracle tables. Building such a table
+uses only the available oracle `A` and the supplied finite source prefix.
+Value soundness follows from the actual oracle-program approximation
+theorem, independently of the halting-domain enumeration.
+
+The bounded approximator searches all available shorter source prefixes.
+This matters: evaluating only the entire growing table would not supply
+a fixed runtime bound for the successive computations. Retaining shorter
+tables keeps one successful finite computation available forever. For
+each fixed input word `v`, there are source-length and time thresholds
+beyond which every true source prefix returns the correct value.
+
+[`SourceApproximation.lean`](../Klr/Computability/SourceApproximation.lean)
+packages soundness, actual `A`-computability, and this strong completeness
+property. The constructor
+
+```lean
+Klr.Computability.SourceApproximation.of_computableIn
+```
+
+derives the package from actual computation in `A ⊕ S`. In particular,
+using the source-cache length itself as the time budget eventually succeeds
+for each fixed virtual wager. No convergence modulus or stronger oracle is
+needed by the scheduler.
+
+### A total strategy and the randomness of the filler
+
+[`AdaptiveFillerCoordinates.lean`](../Klr/AdaptiveFillerCoordinates.lean)
+computes the finite list of fillers designated by a finite source cache.
+Extending that cache preserves all existing indices. The list is strictly
+increasing, its length is the test counter, and its entries are disjoint
+from every source query. On the actual source, each listed coordinate
+agrees with the corresponding canonical filler position.
+
+The state in [`FillerScheduler.lean`](../Klr/FillerScheduler.lean) consists
+of two finite words: the source answers already read and the filler answers
+already wagered on. It performs one physical query at each step:
+
+- If the next filler coordinate and its rational wager are both available,
+  query that coordinate and extend the filler cache.
+- Otherwise query the next source coordinate with zero wager and extend
+  the source cache.
+
+The code proves freshness on every raw transcript, even when the approximation
+never converges or produces incorrect wagers on a different source. The
+[computability module](../Klr/FillerSchedulerComputable.lean) proves every
+query is total and computable in `A`. The
+[capital module](../Klr/FillerSchedulerCapital.lean) clips each proposed
+fraction to `[-1,1]` and constructs an exactly fair, nonnegative rational
+capital process, also computable in `A`.
+
+[`FillerSimulation.lean`](../Klr/FillerSimulation.lean) proves that, on the
+intended input, the caches are exactly prefixes of `S` and `Z`.
+[`FillerSimulationProgress.lean`](../Klr/FillerSimulationProgress.lean)
+then proves that every finite filler prefix is eventually reached. If the
+filler count were bounded, it would stabilize; every subsequent query would
+enlarge the source cache. Eventually the next filler position and its
+wager would both be available, contradicting stabilization. Unit increments
+ensure that every exact filler count is attained.
+
+Finally, [`FillerRandomness.lean`](../Klr/FillerRandomness.lean) proves the
+capital identity
+
+$$
+\text{physical capital at time }t
+   =q(\text{filler cache at time }t).
+$$
+
+Waiting leaves capital unchanged. At an actual filler step, finite-source
+soundness supplies the true wager, clipping does nothing, and the rational
+martingale update gives the identity at the next step. Since every filler
+prefix is reached, an unbounded virtual martingale makes the physical KL
+strategy succeed on `R`, contradicting relative KL randomness.
+
+The concrete theorem is
+
+```lean
+Klr.AdaptiveSplitting.filler_computablyRandom
+```
+
+and the completed splitting API is
+
+```lean
+Klr.AdaptiveSplitting.source_filler_randomness
+Klr.AdaptiveSplitting.exists_source_filler
+Klr.AdaptiveSplitting.exists_source_filler_below_firstJump
+```
+
+In mathematical terms, a hypothetical `R ∈ KLR^A \ MLR^A` below `A'`
+now gives actual `S` and `Z` with
+
+$$
+S\in\mathrm{CR}^A\setminus\mathrm{MLR}^A,\qquad
+Z\in\mathrm{CR}^{A\oplus S},\qquad
+(A\oplus S)\oplus Z\le_T A'.
+$$
 
 ### Joins and the final degree contradiction
 
@@ -318,26 +437,17 @@ highness or completeness results needed to obtain their hypotheses.
    the random sequence alone. The inequality `E ≤ C` is essential to the
    stabilization-bound argument in Arslanov's theorem.
 
-4. **Computable randomness of the filler.**
-   Prove `Z ∈ CR^(A ⊕ S)` for the concrete filler already constructed.
-   A successful relative filler martingale must yield a total fresh
-   `A`-computable nonmonotone strategy on the input. The simulation must
-   advance its source cache while preserving filler positions for betting,
-   with legality on every input and progress on the actual one. Source
-   nonrandomness, filler infinitude, and the degree bounds are now proved
-   inputs to this argument.
-
-5. **Assembly.**
+4. **Assembly.**
    Set `E = A ⊕ S`. The first highness application gives `A'' ≤ E'`.
    The second, together with the checked bound `E ⊕ Z ≤ A'` and jump
    obstruction, forces `Z ∈ MLR^E`. DNC and Arslanov with `C = A'` then
    give the impossible reduction `E' ≤ A'`. Reverse reconstruction of
    `R` from the source and filler is unnecessary for this target.
 
-The main remaining costs are the oracle recursion foundations and the total
-filler simulation. The collapse argument needs no additional limiting
-measure or Borel partition construction. Mathlib remains the only external
-library dependency.
+The remaining work is the relative highness and oracle recursion/completeness
+development. The adaptive splitting construction is complete for the target's
+needs. The collapse argument needs no additional limiting measure or Borel
+partition construction. Mathlib remains the only external library dependency.
 
 ## Verification
 
@@ -357,5 +467,8 @@ Representative checks after `import Klr` are:
 #print axioms Klr.AdaptiveSplitting.source_filler_spec
 #print axioms Klr.AdaptiveSplitting.fillerPosition_computableIn_source
 #print axioms Klr.AdaptiveSplitting.source_filler_join_reduces_firstJump
+#print axioms Klr.computablyRandomRelative_iff_no_reserved_rational
+#print axioms Klr.AdaptiveSplitting.filler_computablyRandom
+#print axioms Klr.AdaptiveSplitting.exists_source_filler_below_firstJump
 #print axioms Klr.Computability.OracleJump.high_join_below_jump_obstruction
 ```

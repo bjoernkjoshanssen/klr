@@ -13,8 +13,8 @@ order. Both extracted sequences are computable from the base oracle joined
 with the input. The filler coordinates are computable even from the base
 oracle joined with the source alone, and none is read by the source scan.
 
-The remaining splitting assertion, computable randomness of the filler
-relative to the source join, requires the separate total betting simulation.
+Computable randomness of the filler relative to the source join is proved
+in `FillerRandomness` using the separate total betting simulation.
 -/
 
 @[expose] public section
